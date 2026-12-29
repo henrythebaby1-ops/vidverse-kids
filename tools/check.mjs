@@ -1,14 +1,14 @@
 // node tools/check.mjs : every game must have exactly one right answer, no twin choices, and a voice clip for each line.
-import fs from 'node:fs'; import P from './phrases.mjs'; import { GAMES, makeLesson } from '../js/lessons.js';
+import fs from 'node:fs'; import P from './phrases.mjs'; import { GAMES, LEVELS, makeLesson } from '../js/lessons.js';
 const bad = new Set();
-for (const [g, make] of Object.entries(GAMES)) for (let lv = 0; lv < 4; lv++) for (let i = 0; i < 3000; i++) {
+for (const [g, make] of Object.entries(GAMES)) for (let lv = 0; lv < LEVELS; lv++) for (let i = 0; i < 3000; i++) {
   const q = make(lv), right = q.choices.filter((c) => c.right);
   if (right.length !== 1) bad.add(`${g}: ${right.length} right answers`);
   if (g !== 'odd' && new Set(q.choices.map((c) => c.html)).size !== q.choices.length) bad.add(`${g}: twin choices`);
-  if (g === 'odd' && q.choices.filter((c) => c.html === right[0].html).length !== 1) bad.add('odd: not odd');
+  if (q.ask === 'odd' && q.choices.filter((c) => c.html === right[0].html).length !== 1) bad.add('odd: not odd');
   if (q.choices.length < 2) bad.add(`${g}: too few choices`);
   for (const k of [q.ask, q.cheer, ...q.choices.map((c) => c.say)]) if (k && !P[k]) bad.add(`${g}: no phrase ${k}`);
-  const m = /^(add|sub)_(\d)_(\d)$/.exec(q.ask);
+  const m = /^(add|sub)_(\d+)_(\d+)$/.exec(q.ask);
   if (m && Number(right[0].label) !== (m[1] === 'add' ? +m[2] + +m[3] : m[2] - m[3])) bad.add(`${g}: wrong sum`);
 }
 for (let d = 0; d < 20; d++) if (makeLesson(d).length !== 5) bad.add('lesson length');

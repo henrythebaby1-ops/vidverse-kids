@@ -2,6 +2,8 @@
 
 A picture-and-voice video app for preschoolers. Five small learning games (adding, taking away, counting,
 patterns, shadows, odd one out, sizes, colors) unlock ten minutes of videos.
+Lessons get a step harder every second time, and kids can take on harder
+challenge rounds to win picture trophies instead of watching.
 
 - **No reading needed.** Everything is pictures and [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice clips.
 - **One star is one minute.** Stars only go down while a video is really playing.
@@ -10,7 +12,7 @@ patterns, shadows, odd one out, sizes, colors) unlock ten minutes of videos.
 
 ## Run it
     python3 -m http.server 8123
-Browsing is a Shorts-style feed: swipe up or down, use the arrows, or tap a planet to jump to a category.
+Browsing is a Shorts-style feed: swipe up or down, use the arrows, or tap a planet to jump to a playlist.
 
 Then open http://localhost:8123. (YouTube will not play from a double-clicked file.)
 

@@ -1,5 +1,5 @@
 import { WORLDS } from './videos.js';
-import { viddy, worldIcon, icon, things } from './art.js';
+import { viddy, worldIcon, icon, things, trophy } from './art.js';
 import { makeLesson } from './lessons.js';
 import { say, hush, wake, fx } from './sound.js';
 
@@ -9,7 +9,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- saved progress ---------- */
-const state = { left: 0, done: 0, resume: {}, at: '' };
+const state = { left: 0, done: 0, resume: {}, at: '', trophies: [] };
 try { Object.assign(state, JSON.parse(localStorage.vidverse || '{}')); } catch { /* start fresh */ }
 state.left = Math.min(BANK, Math.max(0, Number(state.left) || 0));
 const save = () => { try { localStorage.vidverse = JSON.stringify(state); } catch { /* private mode */ } };
@@ -51,7 +51,7 @@ async function askToLearn(line) {
 }
 
 /* ---------- splash ---------- */
-$('#splash').innerHTML = `<div class="sky">${'<i></i>'.repeat(14)}</div>${WORLDS.map((w, i) => `<span class="orbit o${i}">${worldIcon[w.key]}</span>`).join('')}
+$('#splash').innerHTML = `<div class="sky">${'<i></i>'.repeat(14)}</div>${WORLDS.slice(-7).map((w, i) => `<span class="orbit o${i}">${worldIcon[w.key]}</span>`).join('')}
   <button class="start" aria-label="Start VidVerse Kids"><span class="buddy">${viddy()}</span><span class="go">${icon.play}</span></button>`;
 $('.start').onclick = () => {
   wake(); fx.yes(); started = true;
@@ -74,8 +74,11 @@ let current = null, settle;
 const scrollTo = (s, behavior = 'smooth') => feed.scrollTo({ top: s.offsetTop - feed.offsetTop, behavior });
 const step = (by) => scrollTo(slides[(slides.indexOf(current) + by + slides.length) % slides.length]);
 
+// When a video ends its playlist carries on, and starts over after the last one.
+const playNext = (s) => { const list = slides.filter((x) => x.dataset.w === s.dataset.w); scrollTo(list[(list.indexOf(s) + 1) % list.length]); };
+
 function openFeed(delay) {
-  show('home'); drawMeter();
+  streak = 0; show('home'); drawMeter();
   const s = slideOf[state.at] || slides[0]; scrollTo(s, 'instant'); land(s, delay);
 }
 // A slide has come to rest: play it, or say its name while videos are locked.
@@ -93,8 +96,8 @@ $('#home').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   fx.pop(); const s = b.closest('.slide');
   if (b.matches('.up,.down')) return step(b.matches('.up') ? -1 : 1);
-  if (b.matches('.hop')) { hush(); scrollTo(slides.find((x) => x.dataset.w === b.dataset.w), 'instant'); return; }
-  if (b.matches('.learn')) { if (state.left > BANK - MIN) return say('full'); return go('#learn'); }
+  if (b.matches('.hop')) { const t = slides.find((x) => x.dataset.w === b.dataset.w); scrollTo(t, 'instant'); land(t, 1800); return say('w_' + b.dataset.w); }
+  if (b.matches('.learn')) { return go('#learn'); }
   if (b.matches('.name')) { yt?.pauseVideo?.(); clearTimeout(settle); return say('v_' + s.dataset.id); }
   if (state.left <= 0) return askToLearn('need_time');
   if (yt?.getPlayerState && s === current) return yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
@@ -106,21 +109,22 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* ---------- lessons ---------- */
-let round = 0, nudge, lesson = [], at = 0;
+let round = 0, nudge, lesson = [], at = 0, streak = 0;   // streak: challenge rounds in a row
 $('#lesson').innerHTML = `<header class="bar">${btn('back', icon.home, 'Home')}<div class="steps" role="img" aria-label="Lesson progress">${`<i>${things.star()}</i>`.repeat(5)}</div>${btn('again', icon.sound, 'Hear the question again')}</header>
   <div class="stage"><div class="scene"></div><div class="choices"></div></div><div class="helper">${viddy()}</div>`;
 $('#lesson .back').onclick = () => { fx.pop(); home(); };
-$('#lesson .again').onclick = () => { fx.pop(); if (lesson[at]) say(lesson[at].ask); };
+$('#lesson .again').onclick = () => { fx.pop(); say(lesson[at]?.ask || 'choose'); };
 
 async function startLesson() {
-  const mine = round; lesson = makeLesson(state.done); at = 0; show('lesson'); ask(false);
-  if (await say('start_lesson') && mine === round && at === 0) say(lesson[0].ask);
+  const mine = round; lesson = makeLesson(state.done, streak); at = 0; show('lesson'); ask(false);
+  $('#lesson').classList.toggle('challenge', streak > 0);
+  if (await say(streak ? 'start_challenge' : 'start_lesson') && mine === round && at === 0) say(lesson[0].ask);
 }
 function ask(speak = true) {
   const q = lesson[at], mine = round; let misses = 0, over = false;
   $$('.steps i').forEach((s, i) => { s.className = i < at ? 'got' : i === at ? 'now' : ''; });
   $('#lesson').dataset.game = q.game;
-  $('.scene').innerHTML = q.scene; $('.scene').hidden = !q.scene;
+  $('.scene').classList.remove('won'); $('.scene').innerHTML = q.scene; $('.scene').hidden = !q.scene;
   $('.choices').className = `choices c${q.choices.length}`;
   $('.choices').innerHTML = q.choices.map((c) => btn('choice', c.html, c.label)).join('');
   const again = () => { clearTimeout(nudge); nudge = setTimeout(() => { if (mine === round && !over) { say(q.ask); again(); } }, 14000); };
@@ -142,12 +146,21 @@ function ask(speak = true) {
   }; });
 }
 async function finish(mine) {
-  state.left = Math.min(BANK, state.left + REWARD); state.done++; save(); drawMeter();
-  $('.scene').hidden = false; $('.scene').innerHTML = `<div class="prize">${things.star().repeat(10)}</div>`; $('.choices').innerHTML = '';
+  const full = state.left > BANK - MIN;
+  state.left = Math.min(BANK, state.left + REWARD); state.done++;
+  if (streak) state.trophies = [...state.trophies, pick(Object.keys(things).filter((t) => !state.trophies.slice(-5).includes(t)))].slice(-50);
+  save(); drawMeter();
+  $('.scene').hidden = false; $('.scene').innerHTML = `<div class="prize">${things.star().repeat(10)}</div>${state.trophies.length ? `<div class="shelf">${state.trophies.slice(-6).map(trophy).join('')}</div>` : ''}`;
+  $('.scene').classList.toggle('won', streak > 0); $('.choices').innerHTML = '';
   $('#lesson').dataset.game = 'win'; fx.win(); party(60);
-  await Promise.all([say('unlocked'), wait(3200)]);
+  await Promise.all([say(streak ? 'trophy' : full ? 'full' : 'unlocked'), wait(3200)]);
   if (mine !== round) return;
-  location.replace('#home');
+  // Take the next, harder challenge, or go and watch
+  $('.choices').className = 'choices c2 after';
+  $('.choices').innerHTML = btn('more', trophy('star'), 'Play a harder challenge') + btn('tele', icon.play, 'Watch a video');
+  $('.more').onclick = () => { fx.pop(); streak++; go('#learn'); };
+  $('.tele').onclick = () => { fx.pop(); home(); };
+  const offer = () => { if (mine === round) { say('choose'); nudge = setTimeout(offer, 16000); } }; offer();
 }
 function party(n) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -181,7 +194,7 @@ async function playVideo(s) {
       onStateChange: (e) => {
         if (mine !== playing) return;
         s.classList.toggle('on', e.data === 1 || e.data === 3);
-        if (e.data === 0) { stopVideo(); delete state.resume[v.id]; save(); step(1); }
+        if (e.data === 0) { stopVideo(); delete state.resume[v.id]; save(); playNext(s); }
       },
       onError: () => { if (mine === playing) asleep(s, true); },
     },

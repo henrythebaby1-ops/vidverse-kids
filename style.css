@@ -96,6 +96,8 @@ em { font-style: normal; font-weight: 800; }
 .train { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(6px, 1.600vw, 16px); }
 .train i { width: clamp(42px, 11vmin, 88px); } .train .blank { width: clamp(50px, 12vmin, 96px); }
 .train em { display: grid; place-items: center; width: clamp(54px, 14vmin, 108px); aspect-ratio: 1; border-radius: 24%; background: #2f9be8; color: #fff; font-size: clamp(34px, 9vmin, 70px); }
+.nmany { max-width: calc(var(--s) * 5 + 24px); }
+.sum.one .group { max-width: calc(var(--s) * 5 + 24px); }
 .shadow { width: clamp(130px, 32vmin, 240px); } .shadow svg { filter: brightness(0) opacity(.82); }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vmin, 28px); }
 .choice { display: grid; place-items: center; width: clamp(98px, 28vmin, 220px); aspect-ratio: 1; padding: clamp(10px, 2.600vmin, 22px); background: #fff; border-radius: 30px; box-shadow: var(--lip); }
@@ -106,6 +108,11 @@ em { font-style: normal; font-weight: 800; }
 .num u { width: 10px; height: 10px; border-radius: 50%; background: #ff7a59; }
 .nope { opacity: .35; animation: shake .4s; }
 .yep { background: #baf0c8; animation: pulse .5s 2; } .hint { background: #fff0b3; animation: wiggle .5s infinite; }
+.after button { position: relative; width: clamp(130px, 36vmin, 260px); aspect-ratio: 1; padding: clamp(18px, 5vmin, 40px); border-radius: 36px; background: #fff; box-shadow: var(--lip); animation: drop .4s backwards; }
+.after .tele { background: #39b56a; color: #fff; animation-delay: .15s; }
+.shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 6px solid #e9dcc0; }
+.shelf svg { width: clamp(64px, 14vmin, 100px); } .won .shelf svg:last-child { animation: drop .6s .5s backwards; }
+#lesson.challenge { background: #ffc98a; }
 .helper { position: fixed; left: 10px; bottom: 4px; width: clamp(60px, 15vmin, 130px); animation: bob 2.6s ease-in-out infinite; pointer-events: none; }
 .prize { display: grid; grid-template-columns: repeat(5, clamp(44px, 13vmin, 100px)); gap: 8px; }
 .prize svg { animation: drop .5s backwards; }
@@ -125,3 +132,11 @@ em { font-style: normal; font-weight: 800; }
 @media (max-width: 480px) { .bar { gap: 10px; padding-inline: 12px; } .bar > button { width: 58px; height: 58px; border-radius: 18px; } .back, .again { padding: 12px; } .hop { width: 60px; } .stars { gap: 1px; } .spare svg { width: 24px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { animation: none !important; } .hint { outline: 8px solid #ff7a59; } }
 @media (max-width: 480px) { .sum { gap: 7px; } .sum .group { --s: 24px; gap: 4px; } .sum .sign { width: 18px; } .sum .blank { width: 46px; padding: 8px; } }
+@media (max-height: 560px) {
+  #lesson .bar { padding-block: 6px; } #lesson .bar > button { width: 54px; height: 54px; }
+  .stage { gap: 12px; padding-block: 10px; } .scene { padding: 12px 20px; }
+  .group { --s: 34px; max-width: calc(var(--s) * 8 + 42px); } .sum .group, .sum.one .group { --s: 26px; max-width: calc(var(--s) * 5 + 24px); }
+  .c3 .choice, .c4 .choice { width: 116px; border-radius: 24px; } .shadow { width: 120px; }
+}
+@media (max-height: 560px) { .prize { grid-template-columns: repeat(10, 34px); } .shelf { margin-top: 8px; padding-top: 8px; } .shelf svg { width: 44px; } .after button { width: 124px; } }
+@media (orientation: landscape) { .c4 { max-width: none; } .c4 .choice { width: clamp(116px, 24vmin, 200px); } }

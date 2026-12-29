@@ -27,6 +27,14 @@ export const viddy = () => svg(`<g class="viddy"><path d="M58 24Q62 8 78 8" stro
 const planet = (c, d, inner) => svg(`<circle cx="50" cy="50" r="38" fill="${c}"/><path d="M50 88a38 38 0 0 0 34-55c-2 30-24 46-54 49a38 38 0 0 0 20 6z" fill="${d}"/><path d="M14 62C-6 76 4 84 50 68s54-40 34-38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><g transform="translate(25 23) scale(.5)">${inner}</g>`);
 const inside = (s) => s.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 export const worldIcon = {
+  blippi: planet('#22a7e0', '#0f7fb3', `<path d="M10 42C10 12 90 12 90 42z" fill="#fff"/><path d="M6 42h88" stroke="#ff8a1f" stroke-width="11" stroke-linecap="round"/><g fill="none" stroke="#ff8a1f" stroke-width="10"><circle cx="28" cy="72" r="18" fill="#fff"/><circle cx="72" cy="72" r="18" fill="#fff"/><path d="M46 70h8"/></g>`),
+  peppa: planet('#ff8fb4', '#e0668f', `<path d="M16 30L18 4l24 14zM84 30L82 4 58 18z" fill="#ffd3e1"/><circle cx="50" cy="52" r="42" fill="#ffd3e1"/>${eyes(32, 68, 42, 6)}<ellipse cx="50" cy="64" rx="19" ry="14" fill="#f0639c"/><circle cx="43" cy="64" r="4" fill="#8f2450"/><circle cx="57" cy="64" r="4" fill="#8f2450"/>`),
+  paw: planet('#e23b3b', '#b32222', `<g fill="#fff"><ellipse cx="50" cy="70" rx="27" ry="23"/><ellipse cx="14" cy="44" rx="11" ry="15"/><ellipse cx="37" cy="22" rx="11" ry="16"/><ellipse cx="63" cy="22" rx="11" ry="16"/><ellipse cx="86" cy="44" rx="11" ry="15"/></g>`),
+  bluey: planet('#7cc4f2', '#4a9fd8', `<path d="M14 46L18 4l26 18zM86 46L82 4 56 22z" fill="#25477f"/><path d="M12 48c0-40 76-40 76 0 0 60-76 60-76 0z" fill="#3f7fc4"/><ellipse cx="50" cy="70" rx="23" ry="18" fill="#fff"/>${eyes(33, 67, 44, 6)}<ellipse cx="50" cy="61" rx="9" ry="7" fill="#22304f"/>`),
+  coco: planet('#5cc86a', '#36a045', `<path d="M4 26h92a46 46 0 0 1-92 0z" fill="#1f8a3a"/><path d="M13 26h74a37 37 0 0 1-74 0z" fill="#fff"/><path d="M19 26h62a31 31 0 0 1-62 0z" fill="#ef3f58"/><g fill="#22304f"><circle cx="36" cy="36" r="4"/><circle cx="50" cy="46" r="4"/><circle cx="64" cy="36" r="4"/></g>`),
+  sesame: planet('#2c9a4b', '#1c7535', inside(things.cookie())),
+  blocks: planet('#b04fd0', '#8733a5', `<g stroke="#fff" stroke-width="4"><rect x="8" y="58" width="38" height="38" rx="5" fill="#ff8a1f"/><rect x="54" y="58" width="38" height="38" rx="5" fill="#ff8a1f"/><rect x="31" y="14" width="38" height="38" rx="5" fill="#ec4141"/></g><circle cx="50" cy="33" r="9" fill="#fff"/><circle cx="50" cy="33" r="4" fill="#22304f"/>`),
+  thomas: planet('#2468c8', '#174a94', `<rect x="4" y="16" width="38" height="58" rx="6" fill="#fff"/><rect x="12" y="24" width="20" height="18" rx="3" fill="#2468c8"/><rect x="38" y="40" width="56" height="34" rx="8" fill="#ffcf2e"/><path d="M68 40V18h16v22z" fill="#ffcf2e"/><g fill="#ec4141" stroke="#fff" stroke-width="5"><circle cx="24" cy="80" r="14"/><circle cx="56" cy="80" r="14"/><circle cx="84" cy="82" r="11"/></g>`),
   songs: planet('#ff7a59', '#db5636', `<path d="M36 76V20l46-10v56" stroke="#fff" stroke-width="10" fill="none" stroke-linejoin="round"/><ellipse cx="25" cy="78" rx="16" ry="12" fill="#fff"/><ellipse cx="71" cy="68" rx="16" ry="12" fill="#fff"/>`),
   animals: planet('#39b56a', '#23894b', inside(things.cat())),
   numbers: planet('#ffc02e', '#dd960d', `<g fill="#17315c"><rect x="6" y="56" width="24" height="36" rx="5"/><rect x="38" y="32" width="24" height="60" rx="5"/><rect x="70" y="8" width="24" height="84" rx="5"/></g>`),
@@ -35,6 +43,9 @@ export const worldIcon = {
   move: planet('#ff9430', '#d86d0c', `<circle cx="50" cy="14" r="13" fill="#fff"/><path d="M12 22l38 20 38-20M50 40v26M50 64L26 94M50 64l26 28" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
   science: planet('#7a5cd6', '#573bae', `<path d="M50 2c20 16 24 40 18 66H32C26 42 30 18 50 2z" fill="#fff"/><circle cx="50" cy="36" r="10" fill="#2f9be8"/><path d="M31 48L14 74l18-4zM69 48l17 26-18-4z" fill="#ff7a59"/><path d="M40 72h20L50 98z" fill="#ffcf2e"/>`),
 };
+
+// A gold cup with one of the pictures on it
+export const trophy = (thing) => svg(`<path d="M24 18H6c0 24 10 36 26 38M76 18h18c0 24-10 36-26 38" fill="none" stroke="#f0a90f" stroke-width="7" stroke-linecap="round"/><path d="M20 8h60v26c0 24-12 38-30 38S20 58 20 34z" fill="#ffcf2e" stroke="#f0a90f" stroke-width="4"/><path d="M43 70h14v12H43z" fill="#f0a90f"/><rect x="26" y="80" width="48" height="15" rx="6" fill="#a8642a"/><circle cx="50" cy="36" r="21" fill="#fffaf0"/><g transform="translate(34 20) scale(.32)">${inside(things[thing]())}</g>`);
 
 const line = (d, w = 11) => svg(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`);
 export const icon = {
