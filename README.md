@@ -5,6 +5,8 @@ the video waits and a question pops up: sums, sequences, puzzles, naming, riddle
 A right answer carries on from the same spot. There are 30 seconds to answer. A wrong or late one keeps the video locked and brings a new question.
 Questions get harder with every right answer and easier after a wrong one, and Viddy's challenge rounds win picture trophies.
 
+- **Games:** piano tiles with ten real songs, color by number (sums the second time round), and five challenges,
+  including a one-minute lightning round. They are free to play and use no video time.
 - **No reading needed.** Everything is pictures and [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice clips.
 - **Ten stars are one minute.** Stars only go down while a video is really playing.
 - **Videos** are official YouTube embeds from well-known kids' channels, listed in `js/videos.js`.

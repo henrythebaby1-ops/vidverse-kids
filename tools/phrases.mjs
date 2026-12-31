@@ -1,5 +1,8 @@
 import { WORLDS } from '../js/videos.js';
 import { RHYMES, OPPOSITES, IS_ARE, LETTERS, PLACED } from '../js/lessons.js';
+import { SONGS } from '../js/music.js';
+import { PICTURES } from '../js/paint.js';
+import { shapes } from '../js/art.js';
 const N = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 const P = {
   hello: "Hi! Welcome to Vid Verse! Let's pick a video!",
@@ -42,5 +45,19 @@ for (let a = 1; a <= 15; a++) for (let b = 1; b <= 9; b++) {
   if (a <= 11 && a + b <= 20) { P[`add_${a}_${b}`] = `What is ${N[a]} plus ${N[b]}?`; P[`added_${a}_${b}`] = `Yes! ${N[a]} plus ${N[b]} is ${N[a + b]}!`; }
   if (b < a) { P[`sub_${a}_${b}`] = `What is ${N[a]} take away ${N[b]}?`; P[`subbed_${a}_${b}`] = `Yes! ${N[a]} take away ${N[b]} is ${N[a - b]}!`; }
 }
+Object.assign(P, {
+  g_menu: "Let's play! Pick a game!", g_piano: 'Piano time! Pick a song!', g_paint: 'Color by number! Pick a picture!',
+  g_math: 'Number challenge! Can you win a trophy?', g_words: 'Word challenge! Can you win a trophy?', g_logic: 'Puzzle challenge! Can you win a trophy?',
+  g_rush: 'Lightning challenge! How many can you get in one minute? Ready, set, go!', rush_end: 'Time is up! This is how many you got!',
+  song_start: 'Tap the tiles to play the music!', song_done: 'Bravo! What beautiful music!',
+  paint_start: 'Pick a color. Then tap every part with the same number!', paint_sum: 'Do the little sums to find the right color!', paint_done: 'Wow! What a beautiful picture!',
+  altogether: 'How many altogether?', num_big: 'Which number is the biggest?', num_small: 'Which number is the smallest?',
+  memory: 'Look carefully! One picture will go away. Which one was it?', heaviest: 'Which one is the heaviest?', lightest: 'Which one is the lightest?',
+});
+for (let i = 1; i <= 20; i++) P['see_' + i] = `Can you find the number ${N[i]}?`;
+for (let i = 1; i <= 12; i++) P['time_' + i] = `Which clock says ${N[i]} o'clock?`;
+for (let i = 3; i <= 6; i++) P['sides_' + i] = `Which shape has ${N[i]} sides?`;
+for (const k in shapes) P['shape_' + k] = `Can you find the ${k}?`;
+for (const k in THINGS) P['starts_' + k] = `Which letter does ${k} start with?`;
 for (const w of WORLDS) for (const [id, name] of w.videos) P['v_' + id] = name + (/[?!]$/.test(name) ? '' : '!');
 export default P;

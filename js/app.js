@@ -1,23 +1,22 @@
 import { WORLDS } from './videos.js';
-import { viddy, worldIcon, icon, things, trophy } from './art.js';
+import { $, $$, pick, wait, btn, party } from './ui.js';
+import { viddy, worldIcon, icon, things, signs, trophy } from './art.js';
+import { playPiano, songKeys, songPics } from './piano.js';
+import { playPaint, pictureKeys, preview } from './paint.js';
 import { LEVELS, makeQuestion } from './lessons.js';
 import { say, hush, wake, fx } from './sound.js';
 
-const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const ANSWER = 30000; // time to answer a question during a video
 const MIN = 60000;   // one right answer unlocks one minute
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- saved progress ---------- */
-const state = { left: 0, skill: 2, resume: {}, at: '', trophies: [] };
+const state = { left: 0, skill: 2, resume: {}, at: '', trophies: [], songs: {}, paints: {} };
 try { Object.assign(state, JSON.parse(localStorage.vidverse || '{}')); } catch { /* start fresh */ }
 state.left = Math.min(MIN, Math.max(0, Number(state.left) || 0));
 state.skill = Math.min(LEVELS - 1, Math.max(0, Number(state.skill) || 0));
 const save = () => { try { localStorage.vidverse = JSON.stringify(state); } catch { /* private mode */ } };
 
 const videos = WORLDS.flatMap((w) => w.videos.map(([id, name]) => ({ id, name, world: w })));
-const btn = (cls, pic, label, extra = '') => `<button class="${cls}" aria-label="${label}" ${extra}>${pic}</button>`;
 
 /* ---------- star meter: ten stars are one minute ---------- */
 const meterHTML = `<div class="meter" role="img"><div class="stars">${`<i>${things.star()}<b>${things.star()}</b></i>`.repeat(10)}</div></div>`;
@@ -29,7 +28,7 @@ function drawMeter() {
 }
 
 /* ---------- screens ---------- */
-let screen = 'splash', started = false;
+let screen = 'splash', started = false, leave = null;   // leave: tidies up the game that is open
 function show(name) {
   screen = name;
   for (const s of $$('.screen')) s.hidden = s.id !== name;
@@ -41,7 +40,12 @@ const home = () => go('#home');
 function route() {
   if (!started) return;
   stopVideo(); round++; clearTimeout(nudge); clearInterval(timer); clearTimeout(settle); hush();
-  if (location.hash === '#learn') return startLesson();
+  leave?.(); leave = null;
+  const [page, what] = location.hash.slice(1).split('=');
+  if (page === 'learn') return startLesson(what);
+  if (page === 'play') return openGames();
+  if (page === 'piano') return openPiano(what);
+  if (page === 'paint') return openPaint(what);
   openFeed();
 }
 window.addEventListener('hashchange', route);
@@ -50,12 +54,12 @@ $('#splash').innerHTML = `<div class="sky">${'<i></i>'.repeat(14)}</div>${WORLDS
   <button class="start" aria-label="Start VidVerse Kids"><span class="buddy">${viddy()}</span><span class="go">${icon.play}</span></button>`;
 $('.start').onclick = () => {
   wake(); fx.yes(); started = true;
-  if (location.hash === '#learn') return route();
+  if (location.hash && location.hash !== '#home') return route();
   say('hello'); openFeed(4500);
 };
 
 /* ---------- the feed: one video per screen, swipe up or down ---------- */
-$('#home').innerHTML = `<header class="bar">${btn('learn', `<span>${viddy()}</span><em>${icon.plus}</em>`, 'Play a learning game')}${meterHTML}</header>
+$('#home').innerHTML = `<header class="bar">${btn('learn', `<span>${viddy()}</span><em>${icon.plus}</em>`, 'Play a learning game')}${btn('pad', icon.pad, 'Games')}${meterHTML}</header>
   <div class="feed">${videos.map((v) => `<section class="slide" data-id="${v.id}" data-w="${v.world.key}" style="--c:${v.world.color}">
     <div class="tv"><button class="watch" aria-label="${v.name}" tabindex="-1"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button><div class="frame"></div></div>
     <div class="remote">${btn('toggle', `<s class="p">${icon.play}</s><s class="q">${icon.pause}</s><s class="l">${icon.lock}</s>`, 'Play or pause')}${btn('name', icon.sound, `Hear the name: ${v.name}`)}</div>
@@ -93,6 +97,7 @@ $('#home').addEventListener('click', (e) => {
   if (b.matches('.up,.down')) return step(b.matches('.up') ? -1 : 1);
   if (b.matches('.hop')) { const t = slides.find((x) => x.dataset.w === b.dataset.w); scrollTo(t, 'instant'); land(t, 1800); return say('w_' + b.dataset.w); }
   if (b.matches('.learn')) return go('#learn');
+  if (b.matches('.pad')) return go('#play');
   if (b.matches('.name')) { yt?.pauseVideo?.(); clearTimeout(settle); return say('v_' + s.dataset.id); }
   if (state.left <= 0) return takeBreak();
   if (yt?.getPlayerState && s === current) return yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
@@ -103,24 +108,65 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1);
 });
 
+/* ---------- games ---------- */
+const gameScreen = $('#game');
+// A wall of big picture buttons
+function menu(cards, back, line) {
+  streak = 0; show('game'); gameScreen.className = 'screen menu';
+  gameScreen.innerHTML = `<header class="bar">${btn('back', icon.home, 'Back')}</header><div class="wall">${cards.map(([to, pic, label, color, extra = '']) => `<button class="tilecard" aria-label="${label}" data-to="${to}" style="--c:${color}">${pic}${extra}</button>`).join('')}</div>`;
+  $('.back', gameScreen).onclick = () => { fx.pop(); go(back); };
+  $('.wall', gameScreen).onclick = (e) => { const b = e.target.closest('.tilecard'); if (b) { fx.pop(); go(b.dataset.to); } };
+  window.scrollTo(0, 0); say(line);
+}
+const openGames = () => menu([
+  ['#piano', icon.piano, 'Piano tiles', '#f58ab4'], ['#paint', icon.palette, 'Color by number', '#8fd3f7'],
+  ['#learn=mix', trophy('star'), 'Trophy challenge', '#ffe08a'], ['#learn=rush', icon.bolt, 'Lightning challenge', '#8a55d7'],
+  ['#learn=math', icon.sums, 'Number challenge', '#baf0c8'], ['#learn=words', icon.abc, 'Word challenge', '#ffc98a'], ['#learn=logic', icon.puzzle, 'Puzzle challenge', '#ffd3e1'],
+], '#home', 'g_menu');
+const COLORS = ['#ffe08a', '#baf0c8', '#8fd3f7', '#ffc98a', '#ffd3e1', '#d5c3f5'];
+const starsFor = (n) => `<span class="mini3">${things.star().repeat(n)}</span>`;
+function openPiano(key) {
+  if (!songKeys.includes(key)) return menu(songKeys.map((k, i) => ['#piano=' + k, (signs[songPics[k]] || things[songPics[k]])(), 'Song: ' + k, COLORS[i % 6], starsFor(state.songs[k]?.stars || 0)]), '#play', 'g_piano');
+  show('game'); gameScreen.className = 'screen piano'; const was = state.songs[key] || { stars: 0, plays: 0 };
+  leave = playPiano(gameScreen, key, was.plays, {
+    done: (stars) => { state.songs[key] = { stars: Math.max(stars, was.stars), plays: was.plays + 1 }; save(); },
+    back: () => go('#piano'), again: route,
+  });
+}
+function openPaint(key) {
+  if (!pictureKeys.includes(key)) return menu(pictureKeys.map((k, i) => ['#paint=' + k, preview(k), 'Picture: ' + k, COLORS[i % 6], state.paints[k] ? starsFor(1) : '']), '#play', 'g_paint');
+  show('game'); gameScreen.className = 'screen painting';
+  leave = playPaint(gameScreen, key, (state.paints[key] || 0) > 0, {
+    done: () => { state.paints[key] = (state.paints[key] || 0) + 1; save(); },
+    back: () => go('#paint'), again: route,
+  });
+}
+
 /* ---------- lessons ---------- */
+// Challenges: a mix, one subject only, or as many as you can in a minute
+const CHALLENGES = { mix: 'start_challenge', math: 'g_math', words: 'g_words', logic: 'g_logic', rush: 'g_rush' };
+let mode = 'mix', score = 0, span = ANSWER;
+const stopClock = () => { if (mode !== 'rush') clearInterval(timer); };
 let round = 0, nudge, lesson = [], at = 0, rounds = 5, late = 0, timer, streak = 0;   // streak: challenge rounds in a row
 $('#lesson').innerHTML = `<header class="bar">${btn('back', icon.home, 'Home')}<div class="steps" role="img" aria-label="Lesson progress">${`<i>${things.star()}</i>`.repeat(5)}</div>${btn('again', icon.sound, 'Hear the question again')}</header>
   <div class="clock" hidden><span class="flower">${things.flower()}</span><b>30</b><span class="bee">${things.bee()}</span></div><div class="stage"><div class="scene"></div><div class="choices"></div></div><div class="helper">${viddy()}</div>`;
-$('#lesson .back').onclick = () => { fx.pop(); if (screen === 'quiz') endBreak(false); else home(); };
+$('#lesson .back').onclick = () => { fx.pop(); if (screen === 'quiz') endBreak(false); else go(location.hash.includes('=') ? '#play' : '#home'); };
 $('#lesson .again').onclick = () => { fx.pop(); say(lesson[at]?.ask || 'choose'); };
 
-function startLesson() {
-  streak ||= 1; lesson = []; rounds = 5; at = 0; show('lesson'); $('#lesson').classList.add('challenge'); ask('start_challenge');
+function startLesson(what) {
+  mode = CHALLENGES[what] ? what : 'mix'; const rush = mode === 'rush';
+  streak ||= 1; lesson = []; rounds = rush ? Infinity : 5; at = 0; score = 0; span = rush ? MIN : ANSWER;
+  show('lesson'); $('#lesson').classList.add('challenge'); $('#lesson').classList.toggle('rush', rush); setClock(span);
+  ask(CHALLENGES[mode]);
 }
 // One clock moves the bee, the number and the time-out together. It waits while the app is in the background.
 function setClock(left) {
-  $('.clock').style.setProperty('--p', 1 - Math.max(0, left) / ANSWER);
+  $('.clock').style.setProperty('--p', 1 - Math.max(0, left) / span);
   $('.clock b').textContent = Math.ceil(Math.max(0, left) / 1000);
   $('.clock').classList.toggle('soon', left <= 10000);
 }
 function runClock(done) {
-  let left = ANSWER, before = performance.now(); clearInterval(timer);
+  let left = span, before = performance.now(); clearInterval(timer);
   timer = setInterval(() => {
     const now = performance.now(), was = Math.ceil(left / 1000);
     if (!document.hidden) left -= now - before;
@@ -131,25 +177,27 @@ function runClock(done) {
 }
 function ask(intro) {
   // Each right answer makes the next question a level harder, each wrong one a level easier.
-  const q = lesson[at] = makeQuestion(state.skill + streak), mine = round; let over = false;
+  const q = lesson[at] = makeQuestion(state.skill + streak, { math: 'math', words: 'words', logic: 'logic' }[mode]), mine = round, rush = mode === 'rush'; let over = false;
   $$('.steps i').forEach((s, i) => { s.className = i < at ? 'got' : i === at ? 'now' : ''; });
   $('#lesson').dataset.game = q.game;
   $('.scene').classList.remove('won'); $('.scene').innerHTML = q.scene; $('.scene').hidden = !q.scene;
   $('.choices').className = `choices c${q.choices.length}`;
   $('.choices').innerHTML = q.choices.map((c) => btn('choice', c.html, c.label)).join('');
   const again = () => { clearTimeout(nudge); nudge = setTimeout(() => { if (mine === round && !over) { say(q.ask); again(); } }, 14000); };
-  again(); clearInterval(timer); $('.clock').hidden = screen !== 'quiz'; setClock(ANSWER);
+  again(); $('.clock').hidden = screen !== 'quiz' && !rush; if (!rush) { clearInterval(timer); setClock(span); }
+  $('.steps').dataset.score = score;
   const live = () => mine === round && !over;
   // Show which one was right, then ask something new. No star and no video for this one.
   const miss = async (line) => {
-    over = true; clearTimeout(nudge); clearInterval(timer); fx.no();
+    over = true; clearTimeout(nudge); stopClock(); fx.no();
     $$('.choice')[q.choices.findIndex((c) => c.right)].classList.add('hint');
     state.skill = Math.max(0, state.skill - 1); save();
-    await Promise.all([say(line), wait(2200)]);
+    if (rush) { hush(); await wait(900); } else await Promise.all([say(line), wait(2200)]);
     if (mine === round) ask();
   };
   (async () => {
     if (intro) await say(intro);
+    if (rush && intro && mine === round) runClock(() => { if (mine === round) { round++; finish(round); } });
     if (live()) await say(q.ask);
     if (!live() || screen !== 'quiz') return;
     // The clock starts once the question has been heard. Nobody there three times running: stop asking.
@@ -162,7 +210,9 @@ function ask(intro) {
       return;
     }
     state.skill = Math.min(LEVELS - 1, state.skill + 1); save();
-    over = true; clearTimeout(nudge); clearInterval(timer); fx.yes(); b.classList.add('yep'); $$('.steps i')[at].className = 'got'; party(12);
+    over = true; clearTimeout(nudge); stopClock(); fx.yes(); b.classList.add('yep'); score++; party(12);
+    if (rush) { hush(); $('.steps').dataset.score = score; at++; await wait(450); if (mine === round) ask(); return; }
+    $$('.steps i')[at].className = 'got';
     if (q.choices[i].say && !q.cheer) { await say(q.choices[i].say); if (mine !== round) return; }
     await Promise.all([say(q.cheer || pick(['yes_1', 'yes_2', 'yes_3', 'yes_4', 'yes_5'])), wait(1100)]);
     if (mine !== round) return;
@@ -172,18 +222,23 @@ function ask(intro) {
 }
 async function finish(mine) {
   if (screen === 'quiz') return endBreak(true);
-  state.left = MIN;
-  state.trophies = [...state.trophies, pick(Object.keys(things).filter((t) => !state.trophies.slice(-5).includes(t)))].slice(-50);
-  save(); drawMeter();
-  $('.scene').hidden = false; $('.choices').innerHTML = ''; $('.scene').classList.add('won');
-  $('.scene').innerHTML = `<div class="shelf">${state.trophies.slice(-6).map(trophy).join('')}</div>`;
-  $('#lesson').dataset.game = 'win'; fx.win(); party(60);
-  await Promise.all([say('trophy'), wait(3200)]);
+  const rush = mode === 'rush', won = !rush || score > 2; clearTimeout(nudge); clearInterval(timer);
+  if (won) {
+    state.left = MIN;
+    state.trophies = [...state.trophies, pick(Object.keys(things).filter((t) => !state.trophies.slice(-5).includes(t)))].slice(-50);
+    save(); drawMeter();
+  }
+  $('.clock').hidden = true; $('.scene').hidden = false; $('.choices').innerHTML = ''; $('.scene').classList.toggle('won', won);
+  $('.scene').innerHTML = `${rush ? `<div class="total">${things.star()}<em>${score}</em></div>` : ''}<div class="shelf">${state.trophies.slice(-6).map(trophy).join('')}</div>`;
+  $('#lesson').dataset.game = 'win'; fx.win(); party(won ? 60 : 20);
+  if (rush) { if (await say('rush_end') && mine === round) await say('n_' + Math.min(20, score)); }
+  if (mine !== round) return;
+  if (won) await Promise.all([say('trophy'), wait(3200)]);
   if (mine !== round) return;
   // Take the next, harder challenge, or go and watch
   $('.choices').className = 'choices c2 after';
   $('.choices').innerHTML = btn('more', trophy('star'), 'Play a harder challenge') + btn('tele', icon.play, 'Watch a video');
-  $('.more').onclick = () => { fx.pop(); streak++; go('#learn'); };
+  $('.more').onclick = () => { fx.pop(); if (won) streak++; go(location.hash); };
   $('.tele').onclick = () => { fx.pop(); home(); };
   const offer = () => { if (mine === round) { say('choose'); nudge = setTimeout(offer, 16000); } }; offer();
 }
@@ -194,6 +249,7 @@ function takeBreak() {
   clearTimeout(settle); yt?.pauseVideo?.(); round++;
   screen = document.body.dataset.screen = 'quiz'; $('#home').inert = true; $('#lesson').hidden = false;
   $('#lesson').classList.add('quiz'); $('#lesson').classList.remove('challenge');
+  $('#lesson').classList.remove('rush'); mode = 'mix'; score = 0; span = ANSWER;
   lesson = []; rounds = 1; at = 0; late = 0; ask('question');
 }
 function endBreak(right) {
@@ -202,15 +258,6 @@ function endBreak(right) {
   if (!right) return;
   state.left = MIN; save(); drawMeter();
   if (yt?.playVideo && current.classList.contains('ready')) yt.playVideo(); else playVideo(current);
-}
-function party(n) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const box = $('#party');
-  for (let i = 0; i < n; i++) {
-    const p = document.createElement('i'); p.innerHTML = things.star();
-    p.style.cssText = `left:${Math.random() * 100}%;--x:${Math.random() * 160 - 80}px;--r:${Math.random() * 720 - 360}deg;width:${18 + Math.random() * 30}px;animation-delay:${Math.random() * 0.5}s`;
-    p.onanimationend = () => p.remove(); box.append(p);
-  }
 }
 
 /* ---------- player ---------- */

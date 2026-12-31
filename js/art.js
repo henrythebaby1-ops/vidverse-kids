@@ -43,7 +43,19 @@ export const signs = {
   hot: () => svg('<path d="M52 4c6 22 32 32 32 58 0 20-15 34-34 34S16 82 16 62c0-14 8-22 14-32 4 8 8 10 12 12 4-14 2-26 10-38z" fill="#ff6a2b"/><path d="M51 48c4 12 15 16 15 29 0 10-7 16-16 16s-16-6-16-16c0-12 12-16 17-29z" fill="#ffcf2e"/>'),
   cold: () => svg('<g stroke="#4aa8e8" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 6v88M12 28l76 44M88 28L12 72"/><path d="M38 14l12 12 12-12M38 86l12-12 12 12M12 44l16-6-4-17M88 56l-16 6 4 17M88 44l-16-6 4-17M12 56l16 6-4 17"/></g>'),
   day: () => things.sun(), night: () => things.moon(),
+  lamb: () => svg(`<path d="M34 70v22M64 70v22" stroke="#4a5068" stroke-width="9" stroke-linecap="round"/><g fill="#fff" stroke="#c9d5e6" stroke-width="3"><circle cx="34" cy="58" r="17"/><circle cx="66" cy="58" r="17"/><circle cx="42" cy="42" r="17"/><circle cx="62" cy="42" r="17"/><circle cx="50" cy="60" r="18"/></g><ellipse cx="22" cy="42" rx="15" ry="18" fill="#4a5068"/><circle cx="17" cy="39" r="4" fill="#fff"/><circle cx="28" cy="39" r="4" fill="#fff"/><circle cx="22" cy="24" r="9" fill="#fff"/>`),
+  bell: () => svg('<circle cx="50" cy="84" r="9" fill="#a8642a"/><path d="M50 10c22 0 28 18 28 36 0 16 4 22 12 30H10c8-8 12-14 12-30 0-18 6-36 28-36z" fill="#ffcf2e" stroke="#f0a90f" stroke-width="4"/><circle cx="50" cy="9" r="6" fill="#f0a90f"/>'),
+  bridge: () => svg('<rect y="74" width="100" height="22" rx="6" fill="#8fd3f7"/><path d="M4 58h92v14H4z" fill="#d06a3a"/><path d="M22 20h12v60H22zM66 20h12v60H66z" fill="#ec8a4a"/><path d="M20 20l8-14 8 14zM64 20l8-14 8 14z" fill="#2f7fe8"/><path d="M2 56Q20 50 28 26q22 44 44 0 8 24 26 30" fill="none" stroke="#8a4a2a" stroke-width="4"/>'),
+  cake: () => svg('<path d="M50 14v22" stroke="#2f9be8" stroke-width="7"/><path d="M50 2q9 9 0 15-9-6 0-15z" fill="#ff8a1f"/><rect x="24" y="36" width="52" height="26" rx="6" fill="#f58ab4"/><rect x="10" y="58" width="80" height="34" rx="7" fill="#d99a4e"/><path d="M10 66q8 14 16 0t16 0 16 0 16 0 16 0v-8H10z" fill="#fff"/>'),
 };
+export const shapes = {
+  circle: () => svg('<circle cx="50" cy="50" r="40" fill="#ec4141"/>'), square: () => svg('<rect x="14" y="14" width="72" height="72" fill="#2f7fe8"/>'),
+  triangle: () => svg('<path d="M50 10l44 78H6z" fill="#36b257"/>'), rectangle: () => svg('<rect x="4" y="27" width="92" height="46" fill="#ff8a1f"/>'),
+  oval: () => svg('<ellipse cx="50" cy="50" rx="45" ry="27" fill="#8a55d7"/>'), diamond: () => svg('<path d="M50 4l32 46-32 46-32-46z" fill="#f0639c"/>'),
+  heart: () => svg('<path d="M50 90C-6 50 14 8 38 14c8 2 12 10 12 14 0-4 4-12 12-14 24-6 44 36-12 76z" fill="#ec4141"/>'),
+  pentagon: () => svg('<path d="M50 8l42 31-16 49H24L8 39z" fill="#22a7e0"/>'), hexagon: () => svg('<path d="M27 12h46l23 38-23 38H27L4 50z" fill="#ffb01f"/>'),
+};
+export const clockFace = (h) => svg(`<circle cx="50" cy="50" r="46" fill="#fff" stroke="#17315c" stroke-width="6"/>${Array.from({ length: 12 }, (_, i) => `<text x="${50 + 35 * Math.sin((i + 1) * Math.PI / 6)}" y="${50 - 35 * Math.cos((i + 1) * Math.PI / 6)}" font-size="12" font-weight="800" fill="#17315c" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`).join('')}<path d="M50 50V21" stroke="#2f7fe8" stroke-width="5" stroke-linecap="round"/><path d="M50 50V32" stroke="#ec4141" stroke-width="7" stroke-linecap="round" transform="rotate(${h * 30} 50 50)"/><circle cx="50" cy="50" r="5" fill="#17315c"/>`);
 // Something on, under or next to a table
 export const table = (thing, where) => { const [x, y] = { on: [16, 5], under: [16, 57], next: [63, 57] }[where];
   return svg(`<path d="M10 50v44M58 50v44" stroke="#8a5a2f" stroke-width="7" stroke-linecap="round"/><rect x="2" y="43" width="64" height="10" rx="4" fill="#b0763f"/><g transform="translate(${x} ${y}) scale(.37)">${inside(things[thing]())}</g>`); };
@@ -83,6 +95,16 @@ export const icon = {
   next: svg('<path d="M14 20c0-5 5-8 9-5l40 28c5 3 5 10 0 14L23 85c-4 3-9 0-9-5z" fill="currentColor"/><rect x="72" y="14" width="15" height="72" rx="7" fill="currentColor"/>'),
   sound: svg('<path d="M10 36h18l24-20v68L28 64H10z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M66 36q10 14 0 28M78 24q20 26 0 52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>'),
   lock: svg('<path d="M30 46V32a20 20 0 0 1 40 0v14" fill="none" stroke="currentColor" stroke-width="11"/><rect x="16" y="44" width="68" height="48" rx="12" fill="currentColor"/><circle cx="50" cy="66" r="8" fill="#ffcf2e"/>'),
+  pad: svg('<path d="M28 26h44c16 0 24 30 24 44 0 14-16 14-22 2l-4-8H30l-4 8c-6 12-22 12-22-2 0-14 8-44 24-44z" fill="currentColor"/><path d="M30 38v16M22 46h16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="66" cy="40" r="4.500" fill="#fff"/><circle cx="74" cy="50" r="4.500" fill="#fff"/>'),
+  piano: svg('<rect x="6" y="14" width="88" height="72" rx="9" fill="#17315c"/><path d="M14 22h16v56H18a4 4 0 0 1-4-4zM33 22h16v56H33zM52 22h16v56H52zM71 22h15v52a4 4 0 0 1-4 4H71z" fill="#fff"/><path d="M25 22h12v32H25zM45 22h12v32H45zM64 22h12v32H64z" fill="#17315c"/>'),
+  note: svg('<path d="M36 76V20l46-10v56" stroke="currentColor" stroke-width="10" fill="none" stroke-linejoin="round"/><ellipse cx="25" cy="78" rx="16" ry="12" fill="currentColor"/><ellipse cx="71" cy="68" rx="16" ry="12" fill="currentColor"/>'),
+  brush: svg('<path d="M88 6c6 4 4 10 0 16L54 62 40 50 74 10c4-5 9-8 14-4z" fill="#d99a4e"/><path d="M36 54l14 12c2 18-12 28-42 26 10-6 8-12 10-22 2-9 9-15 18-16z" fill="#ec4141"/>'),
+  palette: svg('<path d="M50 8C24 8 4 26 4 50s20 42 44 42c10 0 10-8 6-14-4-8 0-14 10-14h14c12 0 18-8 18-18C96 24 76 8 50 8z" fill="#e2b27a"/><circle cx="30" cy="34" r="9" fill="#ec4141"/><circle cx="54" cy="25" r="9" fill="#ffcf2e"/><circle cx="76" cy="38" r="9" fill="#2f7fe8"/><circle cx="24" cy="58" r="9" fill="#36b257"/>'),
+  again: svg('<path d="M80 50a30 30 0 1 1-10-22" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M76 6v28H48z" fill="currentColor"/>'),
+  bolt: svg('<path d="M58 4L18 56h26l-8 40 46-56H54z" fill="#ffcf2e" stroke="#f0a90f" stroke-width="5" stroke-linejoin="round"/>'),
+  puzzle: svg('<path d="M10 34h22c-8-20 26-20 18 0h24v22c20-8 20 26 0 18v20H10V72c18 8 18-26 0-18z" fill="#8a55d7"/>'),
+  sums: svg('<rect x="6" y="6" width="88" height="88" rx="16" fill="#2f9be8"/><path d="M30 20v22M19 31h22M60 31h22M22 62l16 16M38 62L22 78M60 64h22M60 76h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'),
+  abc: svg('<rect x="4" y="30" width="42" height="42" rx="8" fill="#ec4141"/><rect x="54" y="30" width="42" height="42" rx="8" fill="#36b257"/><path d="M16 62l9-24 9 24M20 54h10M67 39v23h9c10 0 10-12 1-12 8 0 7-11-1-11z" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'),
   plus: line('M50 16v68M16 50h68', 17), minus: line('M16 50h68', 17), equals: line('M18 34h64M18 66h64', 15),
   ask: line('M32 34c0-24 38-24 38 0 0 16-20 16-20 32M50 86v.1', 14),
 };

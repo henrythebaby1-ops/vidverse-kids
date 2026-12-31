@@ -1,5 +1,6 @@
 // Kokoro voice clips plus tiny synthesised sound effects.
-const voice = new Audio(); let token = 0;
+let token = 0;
+const voice = globalThis.Audio ? new Audio() : null;   // no Audio when the tools load this file
 let ctx;
 export function say(key) {               // resolves when the clip ends, or when another one replaces it
   const mine = ++token; voice.pause();
@@ -12,6 +13,7 @@ export function say(key) {               // resolves when the clip ends, or when
   });
 }
 export function hush() { token++; voice.pause(); }
+export const audio = () => ctx;
 export function wake() { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); }
 function tone(freq, at, len, type = 'sine', vol = 0.16, to = freq) {
   if (!ctx) return; const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();

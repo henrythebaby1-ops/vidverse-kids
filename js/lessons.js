@@ -1,4 +1,4 @@
-import { things, signs, table, icon, COLORS } from './art.js';
+import { things, signs, shapes, clockFace, table, icon, COLORS } from './art.js';
 const r = (n) => Math.floor(Math.random() * n);
 const between = (a, b) => a + r(b - a + 1);
 const pick = (a) => a[r(a.length)];
@@ -101,19 +101,56 @@ const games = {
     const l = pick(LETTERS), a = pick(names.filter((n) => n[0] === l));
     return { ask: 'letter_' + l, scene: `<div class="train"><em>${l.toUpperCase()}</em></div>`, choices: pics(a, some(level > 2 ? 3 : 2, names.filter((n) => n[0] !== l))) };
   },
+
+  /* ----- more challenges ----- */
+  // Three numbers added together
+  add3(level) {
+    const top = 2 + Math.floor(level / 2), n = [between(1, top), between(1, top), between(1, top)];
+    return { ask: 'altogether', scene: `<div class="sum">${n.map((x) => `<em>${x}</em>`).join(sign('plus'))}${sign('equals')}${blank}</div>`, choices: numbers(n[0] + n[1] + n[2], level) };
+  },
+  bignumber(level) {
+    const big = r(2), from = between(0, Math.min(14, level * 2)), n = some(level > 1 ? 4 : 3, Array.from({ length: 7 }, (_, i) => from + i)), goal = big ? Math.max(...n) : Math.min(...n);
+    return { ask: big ? 'num_big' : 'num_small', scene: '', choices: n.map((x) => ({ html: numeral(x, false), right: x === goal, say: 'n_' + x, label: String(x) })) };
+  },
+  // Hear a number and find it
+  numeral(level) {
+    const a = between(1 + level, Math.min(20, 6 + level * 2)), near = shuffle([a - 3, a - 2, a - 1, a + 1, a + 2, a + 3, a > 10 ? a - 10 : a + 10].filter((n) => n > 0 && n <= 20)).slice(0, level > 1 ? 3 : 2);
+    return { ask: 'see_' + a, scene: '', choices: shuffle([a, ...near]).map((n) => ({ html: numeral(n, false), right: n === a, label: String(n) })) };
+  },
+  time(level) { const [a, ...o] = some(level > 3 ? 4 : 3, Array.from({ length: 12 }, (_, i) => i + 1)); return { ask: 'time_' + a, scene: '', choices: pics(a, o, clockFace) }; },
+  shape(level) { const [a, ...o] = some(level > 1 ? 4 : 3, Object.keys(shapes)); return { ask: 'shape_' + a, scene: '', choices: pics(a, o, (k) => shapes[k]()) }; },
+  sides(level) {
+    const SIDES = { 3: ['triangle'], 4: ['square', 'rectangle', 'diamond'], 5: ['pentagon'], 6: ['hexagon'] }, n = pick(level > 3 ? [3, 4, 5, 6] : [3, 4]);
+    return { ask: 'sides_' + n, scene: '', choices: pics(pick(SIDES[n]), some(3, ['circle', 'oval', 'heart', ...Object.keys(SIDES).filter((k) => k !== String(n)).map((k) => pick(SIDES[k]))]), (k) => shapes[k]()) };
+  },
+  // Look carefully: one of the pictures goes away
+  memory(level) {
+    const n = level > 4 ? 5 : level > 1 ? 4 : 3, all = some(n + 3), row = all.slice(0, n), gone = pick(row);
+    return { ask: 'memory', scene: `<div class="train">${row.map((k) => `<i class="${k === gone ? 'vanish' : ''}">${things[k]()}</i>`).join('')}</div>`, choices: pics(gone, all.slice(n, n + (level > 1 ? 3 : 2))) };
+  },
+  weight(level) {
+    const heavy = ['house', 'car', 'boat', 'tree'], light = ['bee', 'flower', 'key', 'spoon', 'strawberry', 'cookie', 'balloon'], up = r(2), n = level > 1 ? 3 : 2;
+    return { ask: up ? 'heaviest' : 'lightest', scene: '', choices: up ? pics(pick(heavy), some(n, light)) : pics(pick(light), some(n, heavy)) };
+  },
+  // See a picture and find its first letter
+  starts(level) {
+    const a = pick(names), l = a[0];
+    return { ask: 'starts_' + a, scene: `<div class="shadow plain">${things[a]()}</div>`, choices: pics(l, some(level > 2 ? 3 : 2, LETTERS.filter((x) => x !== l)), (x) => `<span class="num">${x.toUpperCase()}</span>`) };
+  },
 };
 export const GAMES = games;
 export const LEVELS = 8;
 const KINDS = {
-  math: ['add', 'add', 'sub', 'sub', 'missing', 'count'],
-  words: ['name', 'name', 'plural', 'rhyme', 'opposite', 'where', 'not', 'letter'],
-  logic: ['next', 'next', 'odd', 'shadow', 'compare', 'size'],
+  math: ['add', 'add', 'sub', 'sub', 'missing', 'count', 'add3', 'bignumber', 'numeral', 'time'],
+  words: ['name', 'name', 'plural', 'rhyme', 'opposite', 'where', 'not', 'letter', 'starts'],
+  logic: ['next', 'next', 'odd', 'shadow', 'compare', 'size', 'shape', 'sides', 'memory', 'weight'],
 };
+const FROM = { add3: 3, time: 2, sides: 2, starts: 2 };   // the level a game first turns up at
 // Moves between numbers, words and puzzles, so the same kind never comes twice running.
-let last = '';
-export function makeQuestion(skill) {
+let last = '', before = '';
+export function makeQuestion(skill, only) {
   const level = Math.max(0, Math.min(LEVELS - 1, Math.floor(skill)));
-  last = pick(Object.keys(KINDS).filter((k) => k !== last));
-  const g = pick(last === 'logic' && level < 2 ? [...KINDS.logic, 'color', 'sort'] : KINDS[last]);
+  last = only || pick(Object.keys(KINDS).filter((k) => k !== last));
+  const g = before = pick([...KINDS[last], ...(last === 'logic' && level < 2 ? ['color', 'sort'] : [])].filter((x) => x !== before && level >= (FROM[x] || 0)));
   return { game: g, ...games[g](level) };
 }

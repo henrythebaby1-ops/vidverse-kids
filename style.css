@@ -24,7 +24,7 @@ button:focus-visible { outline: 6px solid #fff; outline-offset: 3px; box-shadow:
 /* top bar and star meter */
 .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; background: var(--ink); }
 .bar > button { flex: none; width: 68px; height: 68px; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
-.back, .again { padding: 15px; }
+.back, .again { padding: 15px; } .pad { padding: 9px; color: #8a55d7; }
 .again { background: var(--sun) !important; }
 .learn { position: relative; padding: 7px; }
 .learn em { position: absolute; right: -9px; bottom: -6px; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: #39b56a; color: #fff; border: 3px solid var(--ink); box-sizing: border-box; }
@@ -165,4 +165,54 @@ em { font-style: normal; font-weight: 800; }
   .clock::before { inset: 0 0 auto; width: auto; height: calc(28px + (100% - 136px) * var(--p)); }
   .clock span { width: 44px; left: 7px; } .clock .flower { top: auto; bottom: 7px; right: auto; }
   .clock .bee { left: 7px; top: calc(7px + (100% - 136px) * var(--p)); } .clock b { inset: auto 0 52px; width: auto; font-size: 24px; }
+}
+
+/* more questions */
+.vanish { animation: vanish .5s 5.5s forwards !important; }
+/* the answers only turn up once the picture is gone */
+[data-game="memory"] .choices { animation: turnup .3s 6s backwards !important; } .rush .vanish { animation-delay: 2.5s !important; } .rush[data-game="memory"] .choices { animation-delay: 3s !important; }
+@keyframes turnup { from { opacity: 0; visibility: hidden; } }
+@keyframes vanish { to { opacity: 0; transform: scale(0); } }
+.rush .steps { flex: 0 0 auto; position: relative; } .rush .steps i { display: none; }
+.rush .steps::after { content: attr(data-score); display: grid; place-items: center; min-width: 88px; height: 58px; border-radius: 30px; background: #ffcf2e; font-size: 38px; font-weight: 800; }
+#lesson.rush { background: #d5c3f5; }
+.total { display: flex; align-items: center; justify-content: center; gap: 14px; } .total svg { width: 84px; } .total em { font-size: 84px; line-height: 1; } .total + .shelf:empty { display: none; }
+
+/* games menu */
+#game { min-height: 100dvh; } .menu { background: #bfe6f7; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 200px), 1fr)); gap: 18px; max-width: 1080px; margin: auto; padding: 22px 18px 40px; }
+.tilecard { position: relative; aspect-ratio: 1; padding: 17%; border-radius: 34px; background: var(--c); border: 7px solid #fff; box-shadow: var(--lip); }
+.tilecard > svg { height: 100%; }
+.mini3 { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; } .mini3 svg { width: 26px; }
+
+/* piano tiles */
+.piano, .painting { position: fixed; inset: 0; display: flex; flex-direction: column; touch-action: none; }
+.piano { background: #fdf3df; }
+.track { position: relative; flex: 1; height: 20px; margin: 0 22px 0 8px; border-radius: 12px; background: #3a5486; } .track i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 12px; background: var(--sun); transition: width .2s; }
+.track span { position: absolute; top: -14px; left: 0; width: 46px; margin-left: -23px; transition: left .2s; }
+.keys { position: relative; flex: 1; display: flex; width: min(100%, 640px); margin: auto; overflow: hidden; }
+.lane { flex: 1; border-left: 3px solid #ecdcbc; } .lane:last-child { border-right: 3px solid #ecdcbc; }
+.roll { position: absolute; inset: 0; will-change: transform; z-index: 1; }
+.tile { position: absolute; width: calc(25% - 8px); margin: 0 4px; border-radius: 16px; background: var(--ink); transition: none; touch-action: none; }
+.tile:active { transform: none; } .l0 { left: 0; } .l1 { left: 25%; } .l2 { left: 50%; } .l3 { left: 75%; }
+.tile.next { background: #2f9be8; box-shadow: inset 0 0 0 7px #ffcf2e; } .tile.late { animation: wiggle .5s infinite; background: #ff7a59; }
+.tile.hit { background: #baf0c8; opacity: .5; box-shadow: none; pointer-events: none; animation: none; }
+.result { margin: auto; padding: 20px; display: grid; gap: 34px; justify-items: center; }
+.score3 { display: flex; } .score3 i { width: clamp(80px, 22vmin, 150px); animation: drop .5s backwards; } .score3 i:nth-child(2) { margin-top: -18px; animation-delay: .25s; } .score3 i:nth-child(3) { animation-delay: .5s; }
+.score3 i:not(.got) svg { filter: grayscale(1); opacity: .35; }
+.after .more { color: #8a55d7; }
+
+/* color by number */
+.painting { background: #fdf3df; } .easel { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 14px; container-type: size; }
+.canvas { width: min(100cqw - 28px, 100cqh - 210px, 700px); aspect-ratio: 1; border: 9px solid #fff; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--lip); }
+.part { fill: #fff; stroke: #5d6b8a; stroke-width: 2; stroke-linejoin: round; cursor: pointer; }
+.part text { fill: #17315c; stroke: none; font: 800 14px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.sums .part text { font-size: 10.5px; } .part.done text { display: none; } .part.nope { opacity: 1; animation: shake .35s; } .deco { pointer-events: none; }
+.finished { animation: pulse .7s 3; } .finished .part { stroke: #17315c; }
+.paints { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.paint { width: 68px; height: 68px; border-radius: 50%; background: var(--p); border: 6px solid #fff; box-shadow: var(--lip); font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 0 5px var(--ink), 0 0 3px var(--ink); }
+.paint.on { transform: scale(1.18); border-color: var(--ink); } .paint.empty { opacity: .3; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .easel { flex-direction: row; } .canvas { width: min(100cqh - 28px, 60cqw); } .paints { width: min(34cqw, 250px); }
+  .painting .bar, .piano .bar, .menu .bar { padding-block: 6px; } .painting .bar > button, .piano .bar > button { width: 54px; height: 54px; }
 }
