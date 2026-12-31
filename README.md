@@ -1,12 +1,12 @@
 # VidVerse Kids
 
-A picture-and-voice video app for preschoolers. Five small learning games (adding, taking away, counting,
-patterns, shadows, odd one out, sizes, colors) unlock ten minutes of videos.
-Lessons get a step harder every second time, and kids can take on harder
-challenge rounds to win picture trophies instead of watching.
+A picture-and-voice video app for preschoolers. One right answer unlocks one minute of video. When the minute is up
+the video waits and a question pops up: sums, sequences, puzzles, naming, riddles, rhymes, opposites, plurals and more.
+A right answer carries on from the same spot. There are 30 seconds to answer. A wrong or late one keeps the video locked and brings a new question.
+Questions get harder with every right answer and easier after a wrong one, and Viddy's challenge rounds win picture trophies.
 
 - **No reading needed.** Everything is pictures and [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice clips.
-- **One star is one minute.** Stars only go down while a video is really playing.
+- **Ten stars are one minute.** Stars only go down while a video is really playing.
 - **Videos** are official YouTube embeds from well-known kids' channels, listed in `js/videos.js`.
 - Nothing is collected. Progress stays in the browser's local storage.
 

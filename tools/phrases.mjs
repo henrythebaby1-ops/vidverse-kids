@@ -1,19 +1,17 @@
 import { WORLDS } from '../js/videos.js';
+import { RHYMES, OPPOSITES, IS_ARE, LETTERS, PLACED } from '../js/lessons.js';
 const N = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 const P = {
   hello: "Hi! Welcome to Vid Verse! Let's pick a video!",
-  need_time: "Let's play a learning game to unlock the videos!",
-  start_lesson: "Let's play and learn!",
-  unlocked: "Hooray! You did it! You unlocked ten minutes of videos!",
-  one_minute: "One more minute!",
-  time_up: "Great watching! Now it's time to play and learn!",
+  question: "Question time!",
   sleeping: "Oh! That video is sleeping. Let's pick another one!",
-  full: "Wow! You did it! Your stars are all full! You are a learning superstar!",
   choose: "Do you want to try a challenge, or watch a video?",
   start_challenge: "Challenge time! Can you win a trophy?", trophy: "Wow! You won a trophy! You are a champion!",
   yes_1: 'Yes! Great job!', yes_2: 'You got it!', yes_3: 'Wonderful!', yes_4: 'Super smart!', yes_5: 'Woo hoo! That is right!',
-  no_1: 'Almost! Try again!', no_2: "Good try! Let's look again.", no_3: 'Not that one. You can do it!',
-  hint: 'Look! It is the one that is wiggling!',
+  time_out: "Time is up! No video yet. Here is a new question!",
+  wrong_video: 'Oops! Not that one. No video yet. Here is a new question!',
+  wrong_1: "Good try! This is the right one. Here is a new question!", wrong_2: "Not that one. Let's try something new!",
+  not_animal: 'Which one is not an animal?', not_food: 'Which one is not food?',
   more: 'Which one has more?', fewer: 'Which one has fewer?', next: 'What comes next?', odd: 'Which one is different?', belong: 'Which one does not belong?',
   shadow: 'Whose shadow is this?', biggest: 'Which one is the biggest?', smallest: 'Which one is the smallest?',
   missing: 'Which number is missing?', eat: 'Which one can you eat?', animal: 'Which one is an animal?', wheels: 'Which one has wheels?',
@@ -21,11 +19,27 @@ const P = {
   w_songs: 'Songs!', w_animals: 'Animals!', w_numbers: 'Numbers!', w_letters: 'Letters, colors, and shapes!',
   w_stories: 'Stories!', w_move: "Let's dance!", w_science: 'Space and science!',
 };
-for (const [k, v] of Object.entries({ apple:'apples', banana:'bananas', strawberry:'strawberries', carrot:'carrots', cookie:'cookies', fish:'fish', duck:'ducks', cat:'cats', star:'stars', ball:'balls', flower:'flowers', car:'cars', balloon:'balloons', hat:'hats' })) P['count_' + k] = `How many ${v} can you count?`;
+const THINGS = { apple:'apples', banana:'bananas', strawberry:'strawberries', carrot:'carrots', cookie:'cookies', fish:'fish', duck:'ducks', cat:'cats', star:'stars', ball:'balls', flower:'flowers', car:'cars', balloon:'balloons', hat:'hats', tree:'trees', bee:'bees', key:'keys', moon:'moons', spoon:'spoons', house:'houses', mouse:'mice', dog:'dogs', frog:'frogs', sun:'suns', boat:'boats' };
+for (const [k, v] of Object.entries(THINGS)) {
+  P['count_' + k] = `How many ${v} can you count?`; P['find_' + k] = `Can you find the ${k}?`;
+  if (v !== k) { P['one_' + k] = `Show me one ${k}!`; P['many_' + k] = `Show me the ${v}!`; }
+}
+for (const k of IS_ARE) { P['is_' + k] = `Listen! The ${k} is here. Which picture is it?`; P['are_' + k] = `Listen! The ${THINGS[k]} are here. Which picture is it?`; }
+for (const k of RHYMES.flat()) P['rhyme_' + k] = `What rhymes with ${k}?`;
+for (const k of OPPOSITES.flat()) P['opp_' + k] = `What is the opposite of ${k}?`;
+for (const l of LETTERS) P['letter_' + l] = `Which one starts with the letter ${l.toUpperCase()}?`;
+for (const k of PLACED) { P['on_' + k] = `Where is the ${k} on the table?`; P['under_' + k] = `Where is the ${k} under the table?`; P['next_' + k] = `Where is the ${k} next to the table?`; }
+for (const [k, v] of Object.entries({
+  bee: 'What buzzes and makes honey?', key: 'What opens a lock?', spoon: 'What do you use to eat soup?',
+  moon: 'What do you see in the sky at bedtime?', sun: 'What keeps us warm and bright in the daytime?', boat: 'What do people sail on the water?',
+  house: 'What do people live in?', frog: 'Who is green and says ribbit?', duck: 'Who says quack?', dog: 'Who says woof?', cat: 'Who says meow?',
+  car: 'What do people drive on the road?', hat: 'What do you wear on your head?', carrot: 'What crunchy food do bunnies love?',
+  tree: 'What is tall, with a trunk and lots of leaves?', fish: 'Who has fins and lives in the water?',
+})) P['riddle_' + k] = v;
 for (const c of ['red','blue','yellow','green','purple','orange']) P['color_' + c] = `Find the ${c} balloon!`;
 for (let i = 0; i <= 20; i++) P['n_' + i] = N[i] + '!';
-for (let a = 1; a <= 10; a++) for (let b = 1; b <= 9; b++) {
-  if (a < 10 && a + b <= 15) { P[`add_${a}_${b}`] = `What is ${N[a]} plus ${N[b]}?`; P[`added_${a}_${b}`] = `Yes! ${N[a]} plus ${N[b]} is ${N[a + b]}!`; }
+for (let a = 1; a <= 15; a++) for (let b = 1; b <= 9; b++) {
+  if (a <= 11 && a + b <= 20) { P[`add_${a}_${b}`] = `What is ${N[a]} plus ${N[b]}?`; P[`added_${a}_${b}`] = `Yes! ${N[a]} plus ${N[b]} is ${N[a + b]}!`; }
   if (b < a) { P[`sub_${a}_${b}`] = `What is ${N[a]} take away ${N[b]}?`; P[`subbed_${a}_${b}`] = `Yes! ${N[a]} take away ${N[b]} is ${N[a - b]}!`; }
 }
 for (const w of WORLDS) for (const [id, name] of w.videos) P['v_' + id] = name + (/[?!]$/.test(name) ? '' : '!');

@@ -22,6 +22,7 @@ function tone(freq, at, len, type = 'sine', vol = 0.16, to = freq) {
 export const fx = {
   pop: () => tone(420, 0, 0.11, 'sine', 0.2, 820),
   yes: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.3, 'triangle')),
+  tick: () => tone(880, 0, 0.07, 'square', 0.05),
   no: () => { tone(300, 0, 0.18, 'sine', 0.16, 240); tone(240, 0.16, 0.22, 'sine', 0.16, 190); },
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, 0.38, 'triangle')),
 };
