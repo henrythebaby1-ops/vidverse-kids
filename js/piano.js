@@ -68,5 +68,6 @@ export function playPiano(root, key, plays, { done, back, again }) {
   mark(); tune(song); say('song_start'); frame = requestAnimationFrame(move);
   return () => { cancelAnimationFrame(frame); clearTimeout(timer); sized.disconnect(); removeEventListener('keydown', onKey); };
 }
-export const songPics = { twinkle: 'star', mary: 'lamb', ode: 'happy', bells: 'bell', boat: 'boat', bridge: 'bridge', farm: 'duck', jingle: 'cold', birthday: 'cake', elise: 'flower' };
+export const songPics = { twinkle: 'star', mary: 'lamb', ode: 'happy', bells: 'bell', boat: 'boat', bridge: 'bridge', farm: 'duck', jingle: 'cold', birthday: 'cake', elise: 'flower',
+  spider: 'spider', oldman: 'dog', weasel: 'mouse', moonlight: 'candle', yankee: 'hat', saints: 'trumpet', susanna: 'banjo', lullaby: 'moon', wish: 'gift', silent: 'tree', minuet: 'crown', cancan: 'balloon', mountain: 'mountain' };
 export const songKeys = Object.keys(SONGS);

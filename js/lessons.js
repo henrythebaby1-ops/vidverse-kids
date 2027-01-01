@@ -146,11 +146,23 @@ const KINDS = {
   logic: ['next', 'next', 'odd', 'shadow', 'compare', 'size', 'shape', 'sides', 'memory', 'weight'],
 };
 const FROM = { add3: 3, time: 2, sides: 2, starts: 2 };   // the level a game first turns up at
+// What makes a question the same one: what is asked, its numbers, and the answer
+const nameOf = (q) => [q.ask, ...(q.scene.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').match(/\d+/g) || []), q.choices.find((c) => c.right).label].join(' ');
 // Moves between numbers, words and puzzles, so the same kind never comes twice running.
-let last = '', before = '';
-export function makeQuestion(skill, only) {
+// `known` maps questions already answered right to when that was. New ones come first; once a level has
+// nothing new left, the one answered longest ago comes back.
+let last = '', before = '', recent = [];
+export function makeQuestion(skill, only, game, known = {}) {
   const level = Math.max(0, Math.min(LEVELS - 1, Math.floor(skill)));
-  last = only || pick(Object.keys(KINDS).filter((k) => k !== last));
-  const g = before = pick([...KINDS[last], ...(last === 'logic' && level < 2 ? ['color', 'sort'] : [])].filter((x) => x !== before && level >= (FROM[x] || 0)));
-  return { game: g, ...games[g](level) };
+  let best;
+  for (let i = 0; i < 120; i++) {
+    const kind = game ? Object.keys(KINDS).find((k) => KINDS[k].includes(game)) || 'logic' : only || pick(Object.keys(KINDS).filter((k) => k !== last));
+    const g = game || pick([...KINDS[kind], ...(kind === 'logic' && level < 2 ? ['color', 'sort'] : [])].filter((x) => x !== before && level >= (FROM[x] || 0)));
+    const q = { game: g, kind, ...games[g](level) }; q.id = nameOf(q);
+    const age = recent.includes(q.id) ? Infinity : known[q.id] || 0;
+    if (!best || age < best.age) best = { q, age };
+    if (!age) break;
+  }
+  last = best.q.kind; before = best.q.game; recent = [...recent, best.q.id].slice(-4);
+  return best.q;
 }

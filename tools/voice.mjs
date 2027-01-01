@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
-import P from './phrases.mjs';
+import P from '../js/phrases.js';
 const req = createRequire(path.join(process.env.KOKORO_DIR || process.cwd(), 'x.js'));
 const { KokoroTTS } = await import(pathToFileURL(req.resolve('kokoro-js')).href);
 const [shard = 0, shards = 1] = process.argv.slice(2).map(Number);

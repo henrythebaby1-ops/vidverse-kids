@@ -5,6 +5,11 @@ const twinkleA = 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 ', twinkleB = 'G
 const odeA = 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 ';
 const jingleA = 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 ';
 const elise = 'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 ';
+const susanna = 'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 ';
+const hush1 = 'C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 ', silentA = 'G4:1.5 A4:.5 G4 E4:3 ', silentB = 'A4:2 A4 C5:1.5 B4:.5 A4 ';
+const minuet = 'G4 C4:.5 D4:.5 E4:.5 F4:.5 G4 C4 C4 A4 F4:.5 G4:.5 A4:.5 B4:.5 C5 C4 C4 F4 G4:.5 F4:.5 E4:.5 D4:.5 E4 F4:.5 E4:.5 D4:.5 C4:.5 ';
+const kick = 'C4:2 D4:.5 F4:.5 E4:.5 D4:.5 G4 G4 G4:.5 A4:.5 E4:.5 F4:.5 D4 D4 ', moonA = 'C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 ';
+const troll = (o) => `A${o}:.5 B${o}:.5 C${o + 1}:.5 D${o + 1}:.5 E${o + 1}:.5 C${o + 1}:.5 E${o + 1} D#${o + 1}:.5 B${o}:.5 D#${o + 1} D${o + 1}:.5 A#${o}:.5 D${o + 1} A${o}:.5 B${o}:.5 C${o + 1}:.5 D${o + 1}:.5 E${o + 1}:.5 C${o + 1}:.5 E${o + 1}:.5 A${o + 1}:.5 G${o + 1}:.5 E${o + 1}:.5 C${o + 1}:.5 E${o + 1}:.5 G${o + 1}:2 `;
 export const SONGS = {
   twinkle: { name: 'Twinkle twinkle little star', bpm: 96, notes: twinkleA + twinkleB + twinkleB + twinkleA,
     chords: 'C:4 F:2 C:2 F:2 C:2 G:2 C:2 C:2 F:2 C:2 G:2 C:2 F:2 C:2 G:2 C:4 F:2 C:2 F:2 C:2 G:2 C:2' },
@@ -26,10 +31,36 @@ export const SONGS = {
     chords: 'C:4 G:3 G:3 C:3 C:3 F:3 C:2 G:1 C:3' },
   elise: { name: 'For Elise, by Beethoven', bpm: 92, notes: elise + 'E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 ' + elise + 'E4:.5 C5:.5 B4:.5 A4:3',
     chords: 'Am:4 Am:3 E:3 Am:2 Am:4 Am:3 E:3 Am:3' },
+  spider: { name: 'Itsy bitsy spider', bpm: 150, slow: 0.6, notes: 'G3:.5 C4 C4:.5 C4 D4:.5 E4:1.5 E4 E4:.5 D4 C4:.5 D4 E4:.5 C4:3 E4:1.5 E4 F4:.5 G4:2.5 G4:.5 F4 E4:.5 F4 G4:.5 E4:3 C4:1.5 C4 D4:.5 E4:2.5 E4:.5 D4 C4:.5 D4 E4:.5 C4:2 G3:.5 G3:.5 C4 C4:.5 C4 D4:.5 E4:1.5 E4 E4:.5 D4 C4:.5 D4 E4:.5 C4:2.5',
+    chords: 'C:3.5 C:3 G:3 C:3 C:3 C:3 G:3 C:3 C:3 C:3 G:3 C:3 C:3 C:3 G:3 C:2.5' },
+  oldman: { name: 'This old man', bpm: 116, notes: 'G4 E4 G4:2 G4 E4 G4:2 A4 G4 F4 E4 D4 E4 F4 E4:.5 F4:.5 G4 C4 C4:.5 C4:.5 C4 C4:.5 D4:.5 E4:.5 F4:.5 G4:2 G4 D4 D4 F4 E4 D4 C4:2',
+    chords: 'C:4 C:4 F:4 G:4 C:4 C:4 G:4 C:1 G:1 C:2' },
+  weasel: { name: 'Pop goes the weasel', bpm: 150, slow: 0.6, notes: 'C4 C4:.5 D4 D4:.5 E4:.5 G4:.5 E4:.5 C4 G3:.5 C4 C4:.5 D4 D4:.5 E4:1.5 C4 G3:.5 C4 C4:.5 D4 D4:.5 E4:.5 G4:.5 E4:.5 C4:1.5 A4:1.5 D4 F4:.5 E4:1.5 C4:1.5',
+    chords: 'C:1.5 G:1.5 C:3 C:1.5 G:1.5 C:3 C:1.5 G:1.5 C:3 F:1.5 G:1.5 C:3' },
+  moonlight: { name: 'Au clair de la lune', bpm: 112, notes: moonA + moonA + 'D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 ' + moonA,
+    chords: 'C:4 C:2 G:2 C:2 G:2 C:4 C:4 C:2 G:2 C:2 G:2 C:4 G:4 Am:4 G:4 G:4 C:4 C:2 G:2 C:2 G:2 C:4' },
+  yankee: { name: 'Yankee Doodle', bpm: 128, notes: 'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4:2 B3:2 C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4:2 C4:2 A3:1.5 B3:.5 A3 G3 A3 B3 C4:2 G3:1.5 A3:.5 G3 F3 E3:2 G3:2 A3:1.5 B3:.5 A3 G3 A3 B3 C4 A3 G3 C4 B3 D4 C4:2 C4:2',
+    chords: 'C:4 C:2 G:2 C:4 C:2 G:2 C:4 F:4 G:4 C:4 F:4 F:4 C:4 C:4 F:4 F:4 C:2 G:2 C:4' },
+  saints: { name: 'When the saints go marching in', bpm: 132, notes: 'C4 E4 F4 G4:5 C4 E4 F4 G4:5 C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:5 E4 E4 D4 C4:3 C4 E4:2 G4 G4 F4:6 E4 F4 G4:2 E4:2 C4:2 D4:2 C4:5',
+    chords: 'C:3 C:8 C:8 C:4 C:4 G:8 C:4 C:4 F:8 C:4 C:2 G:2 C:5' },
+  susanna: { name: 'Oh Susanna', bpm: 124, notes: susanna + 'E4 E4 D4 C4 D4:3 ' + susanna + 'E4 E4 D4 D4 C4:4 F4:2 F4:2 A4 A4:2 A4 G4 G4 E4 C4 D4:3 ' + susanna + 'E4 E4 D4 D4 C4:3',
+    chords: 'C:5 C:4 C:4 G:4 C:4 C:4 C:2 G:2 C:4 F:4 F:4 C:4 G:4 C:4 C:4 C:2 G:2 C:3' },
+  lullaby: { name: 'Lullaby, by Brahms', bpm: 88, notes: 'E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 E4:.5 G4:.5 C5 B4:1.5 A4:.5 A4 G4 D4:.5 E4:.5 F4 D4 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4 B4 C5:2 ' + hush1 + 'F4 G4 A4 G4:2 ' + hush1 + 'F4 E4 D4 C4:2',
+    chords: 'C:4 C:3 C:3 F:1 G:2 G:3 G:3 G:3 C:3 F:3 C:3 G:3 C:3 F:3 C:3 G:3 C:2' },
+  wish: { name: 'We wish you a merry Christmas', bpm: 126, notes: 'G4 C5 C5:.5 D5:.5 C5:.5 B4:.5 A4 A4 A4 D5 D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 G4 E5 E5:.5 F5:.5 E5:.5 D5:.5 C5 A4 G4:.5 G4:.5 A4 D5 B4 C5:2 G4 C5 C5 C5 B4:2 B4 C5 B4 A4 G4:2 D5 E5 D5 C5 G5 G4 G4:.5 G4:.5 A4 D5 B4 C5:2',
+    chords: 'C:4 F:3 D:3 G:3 E:3 Am:3 F:1 G:2 C:3 C:3 G:3 Am:3 G:3 C:3 C:3 F:1 G:2 C:2' },
+  silent: { name: 'Silent night', bpm: 92, notes: silentA + silentA + 'D5:2 D5 B4:3 C5:2 C5 G4:3 ' + silentB + silentA + silentB + silentA + 'D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:6',
+    chords: 'C:3 C:3 C:3 C:3 G:3 G:3 C:3 C:3 F:3 F:3 C:3 C:3 F:3 F:3 C:3 C:3 G:3 G:3 C:3 C:3 C:3 G:3 C:6' },
+  minuet: { name: 'Minuet, by Petzold', bpm: 112, notes: minuet + 'B3 C4:.5 D4:.5 E4:.5 C4:.5 D4:3 ' + minuet + 'D4 E4:.5 D4:.5 C4:.5 B3:.5 C4:3',
+    chords: 'C:3 C:3 F:3 C:3 F:3 C:3 G:3 G:3 C:3 C:3 F:3 C:3 F:3 C:3 G:3 C:3' },
+  cancan: { name: 'Can-can, by Offenbach', bpm: 112, notes: kick + 'D4:.5 F4:.5 E4:.5 D4:.5 C4:.5 C5:.5 B4:.5 A4:.5 G4:.5 F4:.5 E4:.5 D4:.5 ' + kick + 'D4:.5 G4:.5 D4:.5 E4:.5 C4:4',
+    chords: 'C:2 G:2 C:4 G:4 C:4 C:2 G:2 C:4 G:4 C:4' },
+  mountain: { name: 'In the hall of the mountain king, by Grieg', bpm: 96, notes: troll(3) + troll(4) + 'A4:4',
+    chords: 'A5:4 A5:4 A5:4 C:4 A5:4 A5:4 A5:4 C:4 Am:4' },
 };
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const midi = (p) => STEP[p[0]] + (p[1] === '#' ? 1 : 0) + 12 * (Number(p.at(-1)) + 1);
-const CHORD = { C: [36, 52, 55, 60], F: [41, 53, 57, 60], G: [43, 50, 55, 59], Am: [45, 52, 57, 60], E: [40, 52, 56, 59] };
+const CHORD = { C: [36, 52, 55, 60], F: [41, 53, 57, 60], G: [43, 50, 55, 59], Am: [45, 52, 57, 60], E: [40, 52, 56, 59], D: [38, 50, 54, 57], A5: [45, 52, 57] };
 export function readSong(key) {
   const read = (s) => { let at = 0; return s.trim().split(/\s+/).map((x) => { const [name, len = 1] = x.split(':'), one = { name, at, len: Number(len) }; at += one.len; return one; }); };
   const song = SONGS[key], notes = read(song.notes), chords = read(song.chords), end = (l) => l.at(-1).at + l.at(-1).len;
