@@ -294,7 +294,7 @@ function ask(intro, game) {
     if (mode === 'teach' && !game) { if (!await teach(q, intro || 't_start')) return; intro = 't_try'; again(); }
     if (intro) await say(intro);
     if (rush && intro && mine === round) runClock(() => { if (mine === round) { round++; finish(round); } });
-    if (live()) await say(q.ask);
+    if (live() && !helped) await say(q.ask);   // a hint or lesson asked for meanwhile goes first
     if (!live() || screen !== 'quiz') return;
     // The clock starts once the question has been heard. Nobody there three times running: stop asking.
     runClock(() => { if (live()) { if (++late > 2) endBreak(false); else miss('time_out'); } });
